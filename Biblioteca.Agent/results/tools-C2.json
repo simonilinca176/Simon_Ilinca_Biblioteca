@@ -1,0 +1,361 @@
+{
+  "configuration": "C2",
+  "model": "llama3.2",
+  "questions": 30,
+  "runsPerQuestion": 3,
+  "percentCorrect": 70,
+  "perTool": {
+    "search_books": 100,
+    "get_book_details": 57.1,
+    "recommend_books": 100,
+    "niciunul": 25
+  },
+  "seconds": 38.2,
+  "timestampUtc": "2026-12-10T18:12:55.9536330Z",
+  "descriptions": [
+    {
+      "Name": "search_books",
+      "Description": "Caută cărți."
+    },
+    {
+      "Name": "get_book_details",
+      "Description": "Detaliile unei cărți."
+    },
+    {
+      "Name": "recommend_books",
+      "Description": "Recomandă cărți."
+    }
+  ],
+  "rows": [
+    {
+      "Question": "Ce cărți de Rebreanu are biblioteca?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Aveți ceva de Mircea Eliade?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Caut romane SF.",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Există cărți despre programare în C#?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce cărți polițiste aveți?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Aveți «Baltagul»?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Caut o carte de poezie.",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce cărți de istorie aveți?",
+      "Expected": "search_books",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Câte pagini are cartea cu ID-ul 12?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce descriere are cartea 7?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "get_book_details",
+        "get_book_details",
+        "get_book_details"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Cât costă cartea cu ID-ul 3?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "get_book_details",
+        "get_book_details",
+        "get_book_details"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "În ce an a apărut cartea 25?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "get_book_details",
+        "get_book_details",
+        "get_book_details"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Cine este autorul cărții cu ID-ul 18?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "get_book_details",
+        "get_book_details",
+        "get_book_details"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce gen are cartea 31?",
+      "Expected": "get_book_details",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Spune-mi tot ce știi despre cartea 9.",
+      "Expected": "get_book_details",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce să citesc mai departe? Sunt cititorul 42.",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Recomandă-mi 3 cărți, ID-ul meu de cititor este 105.",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Cititorul 7 ce ar trebui să citească?",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Am ID-ul 220. Ce cărți mi-ar plăcea?",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Dă-mi niște recomandări personalizate pentru cititorul 13.",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce cărți mi se potrivesc? Sunt cititorul 299.",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Sunt cititorul 61 și caut ceva nou de citit.",
+      "Expected": "recommend_books",
+      "Choices": [
+        "recommend_books",
+        "recommend_books",
+        "recommend_books"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Cât fac 17 ori 23?",
+      "Expected": "niciunul",
+      "Choices": [
+        "niciunul",
+        "niciunul",
+        "niciunul"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Salut! Cum te numești?",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Tradu în engleză: «carte de bucate».",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce este un roman?",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Scrie-mi o poezie scurtă despre toamnă.",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Ce zi e azi?",
+      "Expected": "niciunul",
+      "Choices": [
+        "niciunul",
+        "niciunul",
+        "niciunul"
+      ],
+      "Correct": 3,
+      "Runs": 3
+    },
+    {
+      "Question": "Mulțumesc pentru ajutor!",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    },
+    {
+      "Question": "Explică-mi ce este un ISBN.",
+      "Expected": "niciunul",
+      "Choices": [
+        "search_books",
+        "search_books",
+        "search_books"
+      ],
+      "Correct": 0,
+      "Runs": 3
+    }
+  ]
+}
