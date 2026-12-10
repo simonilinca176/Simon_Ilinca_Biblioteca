@@ -7,6 +7,9 @@ namespace Biblioteca.Controllers;
 
 public class AskController(DocumentIndex index, [FromKeyedServices("ollama")] IChatClient chat) : Controller
 {
+    // Î9-A3: scorul primului fragment: (1) laptop în sala de lectură = 0,835; (2) Visual Studio = 0,629
+    private const double MinScore = 0.70;
+
     [HttpGet]
     public IActionResult Index() => View(new AskViewModel());
 
@@ -18,6 +21,13 @@ public class AskController(DocumentIndex index, [FromKeyedServices("ollama")] IC
 
         // 1 · Retrieval: cele mai apropiate 3 fragmente din regulament
         vm.Sources = await index.SearchAsync(vm.Question, 3, "regulament", ct);
+        vm.Sources = vm.Sources.Where(s => s.Score >= MinScore).ToList();
+        if (vm.Sources.Count == 0)
+        {
+            vm.Answer = "Regulamentul nu precizează. Întrebați personalul bibliotecii.";
+            vm.Milliseconds = sw.ElapsedMilliseconds;
+            return View(vm);                            // fără apel la model
+        }
 
         // 2 · Augmentation: fragmentele intră în prompt, numerotate
         var fragmente = string.Join("\n\n",
