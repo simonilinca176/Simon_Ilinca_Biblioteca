@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="eval.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="eval_tools.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

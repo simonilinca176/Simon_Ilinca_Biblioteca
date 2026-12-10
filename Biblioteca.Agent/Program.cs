@@ -16,12 +16,13 @@ var transport = new HttpClientTransport(new HttpClientTransportOptions
 await using McpClient mcp = await McpClient.CreateAsync(transport);
 IList<McpClientTool> tools = await mcp.ListToolsAsync();
 
-Console.Write("1 Inspector; 2 Agent; 3 Căutare în documente; 4 Evaluare > ");
+Console.Write("1 Inspector; 2 Agent; 3 Căutare în documente; 4 Evaluare; 5 Evaluare descrieri tool-uri > ");
 switch (Console.ReadLine())
 {
     case "1": await Inspector(); break;
     case "3": await CautareDocumente(); break;
     case "4": await Evaluare(); break;
+    case "5": await EvaluareTools(); break;
     default: await Agent(); break;
 }
 
@@ -200,5 +201,142 @@ async Task Agent()
     }
 }
 
+// Proiect · Întrebarea 7: cum influențează descrierea unui tool MCP alegerea corectă?
+// Aceleași 30 de întrebări (eval_tools.json), același model, același prompt de sistem;
+// diferă DOAR textul descrierii celor 3 tool-uri. Măsura: % alegeri corecte.
+// Alegerea = primul tool cerut de model (fără să-l executăm); niciun tool = „niciunul”.
+static Dictionary<string, Dictionary<string, string>> ConfiguratiiDescrieri() => new()
+{
+    // C1 · referința: descrierile inițiale din server (Î7)
+    ["C1"] = new()
+    {
+        ["search_books"] =
+            "Cauta carti in catalogul Bibliotecii dupa un cuvant din titlu sau din numele autorului. " +
+            "Intoarce cel mult 10 carti, cu ID, titlu, autor, gen, an si pret.",
+        ["get_book_details"] =
+            "Intoarce detaliile unei carti dupa ID: autor, gen, an, pret, descriere si numarul de comenzi. " +
+            "Daca nu stii ID-ul, cauta intai cartea cu search_books.",
+        ["recommend_books"] =
+            "Recomandă carti unui cititor, dupa evaluarile lui (modelul ML.NET al Bibliotecii). " +
+            "Pentru un cititor fara evaluari intoarce cele mai bine evaluate carti (Fallback = true)."
+    },
+
+    // C2 · descrieri minimale
+    ["C2"] = new()
+    {
+        ["search_books"] = "Caută cărți.",
+        ["get_book_details"] = "Detaliile unei cărți.",
+        ["recommend_books"] = "Recomandă cărți."
+    },
+
+    // C3 · descrierile din C1 + exemple de întrebări (altele decât cele din eval_tools.json)
+    //      câștigătoarea: acum sunt și descrierile din server (Mcp/LibraryTools.cs)
+    ["C3"] = new()
+    {
+        ["search_books"] =
+            "Cauta carti in catalogul Bibliotecii dupa un cuvant din titlu sau din numele autorului. " +
+            "Intoarce cel mult 10 carti, cu ID, titlu, autor, gen, an si pret. " +
+            "Exemple de întrebări: „Aveți «Moromeții»?”, „Ce titluri de Camil Petrescu sunt în catalog?”, " +
+            "„Căutați-mi ceva de Tolkien.”",
+        ["get_book_details"] =
+            "Intoarce detaliile unei carti dupa ID: autor, gen, an, pret, descriere si numarul de comenzi. " +
+            "Daca nu stii ID-ul, cauta intai cartea cu search_books. " +
+            "Exemple de întrebări: „Ce preț are cartea 14?”, „Despre ce este cartea cu ID-ul 20?”, " +
+            "„De câte ori a fost comandată cartea 5?”",
+        ["recommend_books"] =
+            "Recomandă carti unui cititor, dupa evaluarile lui (modelul ML.NET al Bibliotecii). " +
+            "Pentru un cititor fara evaluari intoarce cele mai bine evaluate carti (Fallback = true). " +
+            "Exemple de întrebări: „Sunt cititorul 88, ce-mi recomanzi?”, „Ce cărți i s-ar potrivi cititorului 150?”, " +
+            "„Am ID-ul de cititor 12 și nu știu ce să citesc.”"
+    }
+};
+
+async Task EvaluareTools()
+{
+    string[] evaluate = ["search_books", "get_book_details", "recommend_books"];
+    var items = JsonSerializer.Deserialize<List<ToolEvalItem>>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "eval_tools.json")),
+        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+
+    Console.Write("Configurația (C1 / C2 / C3, Enter = toate): ");
+    var ales = (Console.ReadLine() ?? "").Trim().ToUpperInvariant();
+    Console.Write("De câte ori se repetă fiecare întrebare (Enter = 3): ");
+    int repetari = int.TryParse(Console.ReadLine(), out var r) && r > 0 ? r : 3;
+
+    IChatClient chat = new OpenAIClient(new ApiKeyCredential("ollama"),
+            new OpenAIClientOptions { Endpoint = new Uri(OllamaEndpoint) })
+        .GetChatClient(Model)
+        .AsIChatClient();            // fără UseFunctionInvocation: ne interesează doar ce tool alege modelul
+
+    var configuratii = ConfiguratiiDescrieri();
+    var rezumat = new List<object>();
+    foreach (var (nume, descrieri) in configuratii)
+    {
+        if (ales.Length > 0 && ales != nume) continue;
+
+        var toolsConfig = tools.Where(t => evaluate.Contains(t.Name))
+            .Select(t => descrieri.TryGetValue(t.Name, out var d) ? t.WithDescription(d) : t)
+            .Cast<AITool>()
+            .ToList();
+        var options = new ChatOptions { Tools = toolsConfig, Temperature = 0 };
+
+        var rows = new List<ToolEvalRow>();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        Console.WriteLine($"\n== {nume} ==");
+        foreach (var it in items)
+        {
+            var alegeri = new List<string>();
+            for (int k = 0; k < repetari; k++)
+            {
+                List<ChatMessage> messages =
+                [
+                    new(ChatRole.System,
+                        "Ești asistentul Bibliotecii FSEGA. Răspunzi în limba română. " +
+                        "Pentru informații despre cărți, cititori sau recomandări folosește tool-urile. " +
+                        "Dacă întrebarea nu are legătură cu biblioteca, răspunde direct, fără tool-uri."),
+                    new(ChatRole.User, it.Question)
+                ];
+                var resp = await chat.GetResponseAsync(messages, options);
+                var call = resp.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().FirstOrDefault();
+                alegeri.Add(call?.Name ?? "niciunul");
+            }
+            int corecte = alegeri.Count(a => a == it.ExpectedTool);
+            rows.Add(new ToolEvalRow(it.Question, it.ExpectedTool, alegeri, corecte, repetari));
+            Console.WriteLine($"{corecte}/{repetari}  {it.ExpectedTool,-17} ← {string.Join(", ", alegeri.Distinct()),-30} {it.Question}");
+        }
+        sw.Stop();
+
+        double Procent(IEnumerable<ToolEvalRow> rs) =>
+            Math.Round(100.0 * rs.Sum(x => x.Correct) / Math.Max(1, rs.Sum(x => x.Runs)), 1);
+        var peTool = rows.GroupBy(x => x.Expected).ToDictionary(g => g.Key, g => Procent(g));
+        var total = Procent(rows);
+        Console.WriteLine($"{nume}: {total}% alegeri corecte · " +
+                          string.Join(" · ", peTool.Select(p => $"{p.Key} {p.Value}%")) +
+                          $" · {sw.Elapsed.TotalSeconds:F0} s");
+
+        var rezultat = new
+        {
+            configuration = nume, model = Model, questions = rows.Count, runsPerQuestion = repetari,
+            percentCorrect = total, perTool = peTool, seconds = Math.Round(sw.Elapsed.TotalSeconds, 1),
+            timestampUtc = DateTime.UtcNow.ToString("o"), descriptions = toolsConfig.Select(t => new { t.Name, t.Description }),
+            rows
+        };
+        Directory.CreateDirectory("results");
+        File.WriteAllText(Path.Combine("results", $"tools-{nume}.json"),
+            JsonSerializer.Serialize(rezultat, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            }));
+        rezumat.Add(new { nume, total, peTool });
+    }
+
+    Console.WriteLine("\nRezumat:");
+    foreach (var x in rezumat) Console.WriteLine(JsonSerializer.Serialize(x,
+        new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+}
+
 record EvalItem(string Question, string? Source, string Expected);
 record EvalRow(string Question, string Expected, int Place, double FirstScore);
+record ToolEvalItem(string Question, [property: System.Text.Json.Serialization.JsonPropertyName("expected_tool")] string ExpectedTool);
+record ToolEvalRow(string Question, string Expected, List<string> Choices, int Correct, int Runs);

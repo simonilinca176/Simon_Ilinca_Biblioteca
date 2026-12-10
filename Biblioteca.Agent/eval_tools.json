@@ -1,0 +1,122 @@
+[
+ {
+  "question": "Ce cărți de Rebreanu are biblioteca?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Aveți ceva de Mircea Eliade?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Caut romane SF.",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Există cărți despre programare în C#?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Ce cărți polițiste aveți?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Aveți «Baltagul»?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Caut o carte de poezie.",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Ce cărți de istorie aveți?",
+  "expected_tool": "search_books"
+ },
+ {
+  "question": "Câte pagini are cartea cu ID-ul 12?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Ce descriere are cartea 7?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Cât costă cartea cu ID-ul 3?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "În ce an a apărut cartea 25?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Cine este autorul cărții cu ID-ul 18?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Ce gen are cartea 31?",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Spune-mi tot ce știi despre cartea 9.",
+  "expected_tool": "get_book_details"
+ },
+ {
+  "question": "Ce să citesc mai departe? Sunt cititorul 42.",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Recomandă-mi 3 cărți, ID-ul meu de cititor este 105.",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Cititorul 7 ce ar trebui să citească?",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Am ID-ul 220. Ce cărți mi-ar plăcea?",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Dă-mi niște recomandări personalizate pentru cititorul 13.",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Ce cărți mi se potrivesc? Sunt cititorul 299.",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Sunt cititorul 61 și caut ceva nou de citit.",
+  "expected_tool": "recommend_books"
+ },
+ {
+  "question": "Cât fac 17 ori 23?",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Salut! Cum te numești?",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Tradu în engleză: «carte de bucate».",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Ce este un roman?",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Scrie-mi o poezie scurtă despre toamnă.",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Ce zi e azi?",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Mulțumesc pentru ajutor!",
+  "expected_tool": "niciunul"
+ },
+ {
+  "question": "Explică-mi ce este un ISBN.",
+  "expected_tool": "niciunul"
+ }
+]
