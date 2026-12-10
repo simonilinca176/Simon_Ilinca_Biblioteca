@@ -22,11 +22,13 @@ public class BooksController : Controller
 
     private readonly LibraryContext _context;
     private readonly ILogger<BooksController> _logger;
+    private readonly DocumentIndex _index;
 
-    public BooksController(LibraryContext context, ILogger<BooksController> logger)
+    public BooksController(LibraryContext context, ILogger<BooksController> logger, DocumentIndex index)
     {
         _context = context;
         _logger = logger;
+        _index = index;
     }
 
     // GET: Books
@@ -175,6 +177,7 @@ public class BooksController : Controller
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
+            await _index.IndexBookAsync(_context, book.ID);
 
             return RedirectToAction(nameof(Index));
         }
@@ -242,6 +245,7 @@ public class BooksController : Controller
         book.GenreID = vm.GenreID;
 
         await _context.SaveChangesAsync();
+        await _index.IndexBookAsync(_context, book.ID);
 
         return RedirectToAction(nameof(Index));
     }
@@ -293,6 +297,8 @@ public class BooksController : Controller
         }
 
         await _context.SaveChangesAsync();
+        if (id is int bookId)
+            await _index.RemoveBookAsync(bookId);
 
         return RedirectToAction(nameof(Index));
     }
