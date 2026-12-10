@@ -40,6 +40,11 @@ builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =
         builder.Configuration["Ollama:EmbeddingModel"] ?? "embeddinggemma"));
 builder.Services.AddSingleton<DocumentIndex>();
 
+// Î9-A2 · clientul de chat Ollama pentru pagina „Întreabă regulamentul”, cu cheie,
+// ca să nu-l înlocuiască pe IChatClient-ul folosit de /pitch și /ask
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(new Uri(builder.Configuration["Ollama:Url"] ?? "http://localhost:11434"), "llama3.2"));
+
 builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
