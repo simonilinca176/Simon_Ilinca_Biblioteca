@@ -40,5 +40,5 @@ Detalii despre evaluare:
 
 ## 4. Folosirea AI
 
-* Instrumente folosite: \[ ]
-* La ce pași: \[ ]
+* Instrumente folosite: Asistent AI Claude
+* La ce pași: redactare raport si in cazul erorilor
